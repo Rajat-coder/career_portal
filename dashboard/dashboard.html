@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Career Intel</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f4f0;--bg2:#ffffff;--bg3:#f0eff9;--bg4:#e8e7f5;
+  --border:#e2e1dc;--border2:#d0cfe8;
+  --text:#1a1928;--text2:#5c5b70;--text3:#9998b0;
+  --accent:#4f3ff0;--accent2:#7c6df0;--accent-bg:#f0eeff;--accent-light:#ede9ff;
+  --green:#059669;--green-bg:#ecfdf5;--green-border:#a7f3d0;
+  --red:#dc2626;--red-bg:#fef2f2;--red-border:#fecaca;
+  --amber:#d97706;--amber-bg:#fffbeb;--amber-border:#fde68a;
+  --blue:#2563eb;--blue-bg:#eff6ff;--blue-border:#bfdbfe;
+  --purple:#7c3aed;--purple-bg:#f5f3ff;
+  --font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;
+  --r:10px;--r-sm:6px;--r-lg:14px;
+  --shadow:0 1px 3px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md:0 4px 12px rgba(0,0,0,0.08),0 2px 4px rgba(0,0,0,0.04);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;font-size:14px;line-height:1.5;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+
+/* layout */
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:100vh;}
+
+/* sidebar */
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;box-shadow:var(--shadow);}
+.logo{padding:22px 18px 18px;border-bottom:1px solid var(--border);}
+.logo-mark{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--text3);text-transform:uppercase;margin-bottom:5px;}
+.logo-name{font-size:19px;font-weight:700;color:var(--text);letter-spacing:-.02em;}
+.logo-name span{color:var(--accent);}
+.nav{flex:1;padding:10px 10px;overflow-y:auto;}
+.ng{margin-bottom:16px;}
+.ng-label{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--text3);text-transform:uppercase;padding:0 8px;margin-bottom:3px;display:block;}
+.ni{display:flex;align-items:center;gap:9px;padding:8px;border-radius:var(--r-sm);font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;transition:all .12s;margin-bottom:1px;}
+.ni:hover{background:var(--bg3);color:var(--text);}
+.ni.active{background:var(--accent-light);color:var(--accent);font-weight:600;}
+.ni svg{width:14px;height:14px;flex-shrink:0;}
+.sf{padding:14px 16px;border-top:1px solid var(--border);}
+
+/* connection badges */
+.conn-row{display:flex;flex-direction:column;gap:6px;}
+.conn-badge{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--bg);font-size:12px;font-weight:500;color:var(--text2);}
+.conn-badge.connected{border-color:var(--green-border);background:var(--green-bg);color:var(--green);}
+.conn-badge.disconnected{border-color:var(--red-border);background:var(--red-bg);color:var(--red);}
+.conn-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.conn-dot.on{background:var(--green);}
+.conn-dot.off{background:var(--red);}
+
+/* main */
+.main{background:var(--bg);overflow-y:auto;}
+.page{display:none;padding:28px 32px;max-width:1200px;}
+.page.active{display:block;}
+.ph{margin-bottom:24px;display:flex;align-items:flex-start;justify-content:space-between;}
+.ph-left{}
+.pt{font-size:22px;font-weight:700;color:var(--text);letter-spacing:-.02em;}
+.ps{font-size:12px;color:var(--text3);margin-top:3px;font-family:var(--mono);}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.stat{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow);}
+.stat-label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin-bottom:8px;}
+.stat-val{font-size:28px;font-weight:700;color:var(--text);letter-spacing:-.03em;}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:3px;}
+.stat.accent{border-color:var(--border2);background:var(--accent-light);}
+.stat.accent .stat-val{color:var(--accent);}
+
+/* cards */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);margin-bottom:14px;}
+.card-title{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin-bottom:14px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+
+/* forms */
+.field{margin-bottom:12px;}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:5px;}
+.field input,.field select,.field textarea{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r-sm);color:var(--text);font-family:var(--font);font-size:13px;padding:8px 11px;outline:none;transition:border-color .15s;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);background:var(--bg2);}
+.field textarea{resize:vertical;min-height:90px;line-height:1.5;}
+.field select option{background:var(--bg2);}
+.field-hint{font-size:11px;color:var(--text3);margin-top:4px;}
+.btn{display:inline-block;padding:9px 18px;background:var(--accent);color:#fff;border:none;border-radius:var(--r-sm);font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;width:100%;text-align:center;}
+.btn:hover:not(:disabled){background:var(--accent2);box-shadow:0 2px 8px rgba(79,63,240,.3);}
+.btn:disabled{opacity:.45;cursor:not-allowed;}
+.btn-outline{background:transparent;border:1.5px solid var(--border2);color:var(--text2);}
+.btn-outline:hover:not(:disabled){border-color:var(--accent);color:var(--accent);background:var(--accent-light);box-shadow:none;}
+.btn-sm{padding:6px 12px;font-size:12px;width:auto;}
+
+/* feedback */
+.fb{font-size:12px;padding:8px 12px;border-radius:var(--r-sm);margin-top:10px;display:none;border:1px solid;font-weight:500;}
+.fb.show{display:block;}
+.fb.ok{background:var(--green-bg);color:var(--green);border-color:var(--green-border);}
+.fb.err{background:var(--red-bg);color:var(--red);border-color:var(--red-border);}
+.fb.loading{background:var(--accent-light);color:var(--accent);border-color:var(--border2);}
+
+/* pills */
+.pill{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600;display:inline-block;letter-spacing:.02em;}
+.pill-applied{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border);}
+.pill-replied{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border);}
+.pill-interview{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);}
+.pill-rejected{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border);}
+.pill-offer{background:var(--purple-bg);color:var(--purple);border:1px solid #ddd6fe;}
+.score-pill{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600;font-family:var(--mono);}
+.sh{background:var(--green-bg);color:var(--green);}
+.sm{background:var(--amber-bg);color:var(--amber);}
+.sl{background:var(--red-bg);color:var(--red);}
+
+/* table */
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);padding:0 14px 10px 0;text-align:left;border-bottom:2px solid var(--border);}
+.tbl td{padding:11px 14px 11px 0;border-bottom:1px solid var(--border);vertical-align:middle;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:var(--bg3);}
+.tc{font-weight:600;color:var(--text);}
+.tr2{color:var(--text2);font-size:13px;}
+.td{font-family:var(--mono);font-size:11px;color:var(--text3);}
+.empty{text-align:center;padding:40px 0;font-size:13px;color:var(--text3);}
+
+/* tags */
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;}
+.tag{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:500;}
+.tg{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);}
+.tr3{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border);}
+.tb{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border);}
+.ta{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border);}
+.tp{background:var(--purple-bg);color:var(--purple);border:1px solid #ddd6fe;}
+
+/* result boxes */
+.rbox{background:var(--bg3);border:1.5px solid var(--border2);border-radius:var(--r);padding:18px;margin-top:14px;display:none;}
+.rbox.show{display:block;}
+.rs{font-size:38px;font-weight:700;letter-spacing:-.05em;margin-bottom:14px;}
+.rsec{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin-bottom:6px;margin-top:2px;}
+.rsm{font-size:13px;color:var(--text2);line-height:1.6;}
+.breakdown-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px;}
+.break-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 12px;}
+.break-label{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin-bottom:6px;}
+.break-score{font-size:22px;font-weight:700;letter-spacing:-.04em;color:var(--text);}
+.break-reason{font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:12px;}
+.evidence-list{display:grid;gap:8px;}
+.evidence-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-sm);padding:11px 12px;font-size:13px;color:var(--text2);line-height:1.6;}
+
+/* funnel */
+.funnel{display:flex;gap:0;margin-bottom:20px;}
+.fs{flex:1;padding:16px 14px;background:var(--bg2);border:1px solid var(--border);text-align:center;}
+.fs:first-child{border-radius:var(--r) 0 0 var(--r);}
+.fs:last-child{border-radius:0 var(--r) var(--r) 0;}
+.fs+.fs{border-left:none;}
+.fv{font-size:26px;font-weight:700;letter-spacing:-.04em;color:var(--text);}
+.fl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-top:3px;}
+.fr2{font-size:12px;font-weight:600;color:var(--accent);margin-top:2px;}
+.insight-box{background:var(--accent-light);border:1px solid var(--border2);border-radius:var(--r);padding:14px 16px;font-size:13px;color:var(--accent);font-weight:500;margin-bottom:16px;line-height:1.5;}
+
+/* agent result */
+.agent-result{display:none;}
+.agent-result.show{display:block;}
+.as2{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;}
+.as-title{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin-bottom:10px;}
+.ag-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px;}
+.ag-role-chip{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;background:var(--accent-light);border:1px solid var(--border2);color:var(--accent);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;}
+.research-panel{background:linear-gradient(180deg,#fcfcff 0%,#f6f5ff 100%);border:1px solid var(--border2);border-radius:var(--r);padding:14px;}
+.research-intro{font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:12px;}
+.research-list{display:grid;gap:10px;}
+.research-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-sm);padding:12px 13px;box-shadow:var(--shadow);}
+.research-kicker{font-size:10px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:5px;}
+.research-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px;}
+.research-body{font-size:13px;color:var(--text2);line-height:1.7;white-space:pre-wrap;}
+.ql{list-style:none;counter-reset:q;}
+.ql li{font-size:13px;color:var(--text2);line-height:1.6;padding:8px 0;border-bottom:1px solid var(--border);display:flex;gap:10px;}
+.ql li:last-child{border-bottom:none;}
+.ql li::before{content:counter(q);counter-increment:q;font-family:var(--mono);font-size:11px;font-weight:500;color:var(--accent);background:var(--accent-light);border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;}
+.cover-letter{font-size:13px;color:var(--text2);line-height:1.8;white-space:pre-wrap;}
+
+/* status updater */
+.su{display:flex;gap:6px;align-items:center;}
+.su select{font-size:11px;padding:4px 8px;font-family:var(--font);font-weight:500;flex:1;min-width:80px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r-sm);color:var(--text);}
+.su button{padding:5px 10px;font-size:11px;background:var(--bg);border:1.5px solid var(--border2);border-radius:var(--r-sm);color:var(--text2);cursor:pointer;font-family:var(--font);font-weight:600;transition:all .12s;white-space:nowrap;}
+.su button:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+
+/* interviewer feature */
+.conf-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;}
+.conf-high{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border);}
+.conf-medium{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border);}
+.conf-low,.conf-none{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border);}
+.q-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:8px;}
+.q-card:hover{border-color:var(--border2);box-shadow:var(--shadow);}
+.q-text{font-size:13px;color:var(--text);font-weight:500;margin-bottom:6px;line-height:1.5;}
+.q-why{font-size:12px;color:var(--text2);line-height:1.4;margin-bottom:8px;}
+.q-meta{display:flex;gap:6px;}
+.q-type{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;}
+.qt-technical{background:var(--blue-bg);color:var(--blue);}
+.qt-behavioural{background:var(--purple-bg);color:var(--purple);}
+.qt-system-design{background:var(--amber-bg);color:var(--amber);}
+.qt-cultural{background:var(--green-bg);color:var(--green);}
+.q-diff{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;background:var(--bg3);color:var(--text3);}
+.q-diff.hard{color:var(--red);background:var(--red-bg);}
+.q-diff.medium{color:var(--amber);background:var(--amber-bg);}
+.q-diff.easy{color:var(--green);background:var(--green-bg);}
+.person-card{background:var(--accent-light);border:1px solid var(--border2);border-radius:var(--r);padding:16px;margin-bottom:14px;}
+.person-name{font-size:18px;font-weight:700;color:var(--text);letter-spacing:-.02em;margin-bottom:2px;}
+.person-role{font-size:13px;color:var(--accent);font-weight:500;margin-bottom:8px;}
+.person-bio{font-size:13px;color:var(--text2);line-height:1.6;}
+.disclaimer{background:var(--amber-bg);border:1px solid var(--amber-border);border-radius:var(--r-sm);padding:8px 12px;font-size:12px;color:var(--amber);margin-bottom:14px;font-weight:500;}
+.divider{height:1px;background:var(--border);margin:16px 0;}
+
+/* section header with action */
+.section-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.section-row .card-title{margin-bottom:0;}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">career intelligence</div>
+    <div class="logo-name">career<span>.</span>intel</div>
+  </div>
+  <nav class="nav">
+    <div class="ng">
+      <span class="ng-label">Overview</span>
+      <div class="ni active" onclick="go('dashboard',this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>Dashboard</div>
+      <div class="ni" onclick="go('analytics',this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="1,12 5,7 9,9 15,3"/></svg>Analytics</div>
+    </div>
+    <div class="ng">
+      <span class="ng-label">Applications</span>
+      <div class="ni" onclick="go('log',this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 3v10M3 8h10"/></svg>Log application</div>
+      <div class="ni" onclick="go('analyse',this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="4"/><path d="M12 12l-3-3"/></svg>Analyse JD</div>
+      <div class="ni" onclick="go('applications',this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12M2 8h8M2 12h5"/></svg>All applications</div>
+    </div>
+    <div class="ng">
+      <span class="ng-label">Interview prep</span>
+      <div class="ni" onclick="go('interviewer',this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-3 2.5-5 6-5s6 2 6 5"/></svg>Interviewer intel</div>
+      <div class="ni" onclick="go('agent',this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 2H3a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h4l2 2 2-2h2a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1z"/></svg>Agent analysis</div>
+    </div>
+    <div class="ng">
+      <span class="ng-label">Tracking</span>
+      <div class="ni" onclick="go('emails',this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="14" height="10" rx="1"/><path d="M1 4l7 5 7-5"/></svg>Email logs</div>
+    </div>
+  </nav>
+  <div class="sf">
+    <div class="conn-row">
+      <div class="conn-badge" id="badge-api">
+        <div class="conn-dot off" id="api-dot"></div>
+        <span id="api-txt">API checking...</span>
+      </div>
+      <div class="conn-badge" id="badge-gmail">
+        <div class="conn-dot off" id="gmail-dot"></div>
+        <span id="gmail-txt">Gmail not connected</span>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="ph"><div class="ph-left"><div class="pt">Dashboard</div><div class="ps">GET /applications/ · auto-refreshes every 20s</div></div></div>
+  <div class="stats">
+    <div class="stat"><div class="stat-label">Total applied</div><div class="stat-val" id="s-total">—</div></div>
+    <div class="stat"><div class="stat-label">Replied</div><div class="stat-val" id="s-replied">—</div></div>
+    <div class="stat"><div class="stat-label">Interviews</div><div class="stat-val" id="s-interview">—</div></div>
+    <div class="stat accent"><div class="stat-label">Avg match score</div><div class="stat-val" id="s-score">—</div><div class="stat-sub">from JD analysis</div></div>
+  </div>
+  <div class="card">
+    <div class="section-row"><div class="card-title">Recent applications</div><button class="btn btn-outline btn-sm" onclick="go('log',document.querySelector('.ni:nth-child(2)'))">+ Log new</button></div>
+    <div id="recent-list"><div class="empty">No applications yet — log your first one</div></div>
+  </div>
+</div>
+
+<!-- ANALYTICS -->
+<div class="page" id="page-analytics">
+  <div class="ph"><div class="ph-left"><div class="pt">Analytics</div><div class="ps">GET /analytics/funnel · GET /analytics/patterns</div></div></div>
+  <div class="card">
+    <div class="card-title">Application funnel</div>
+    <div class="funnel">
+      <div class="fs"><div class="fv" id="f-applied">—</div><div class="fl">Applied</div></div>
+      <div class="fs"><div class="fv" id="f-replied">—</div><div class="fl">Replied</div><div class="fr2" id="f-rr"></div></div>
+      <div class="fs"><div class="fv" id="f-interview">—</div><div class="fl">Interview</div><div class="fr2" id="f-ir"></div></div>
+      <div class="fs"><div class="fv" id="f-offer">—</div><div class="fl">Offer</div></div>
+      <div class="fs"><div class="fv" id="f-rejected">—</div><div class="fl">Rejected</div></div>
+    </div>
+  </div>
+  <div class="card"><div class="card-title">Insights</div><div id="patterns-display"><div class="empty">Loading patterns...</div></div></div>
+</div>
+
+<!-- LOG -->
+<div class="page" id="page-log">
+  <div class="ph"><div class="ph-left"><div class="pt">Log application</div><div class="ps">POST /applications/</div></div></div>
+  <div style="max-width:500px;">
+    <div class="card">
+      <div class="card-title">Application details</div>
+      <div class="field"><label>Company *</label><input type="text" id="f-company" placeholder="e.g. Razorpay"></div>
+      <div class="field"><label>Role *</label><input type="text" id="f-role" placeholder="e.g. Senior Backend Engineer"></div>
+      <div class="field"><label>Job URL</label><input type="text" id="f-url" placeholder="https://naukri.com/..."></div>
+      <div class="field"><label>Notes</label><textarea id="f-notes" placeholder="Anything to remember about this role..."></textarea></div>
+      <button class="btn" id="btn-log" onclick="logApp()">Log application</button>
+      <div class="fb" id="log-fb"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ANALYSE -->
+<div class="page" id="page-analyse">
+  <div class="ph"><div class="ph-left"><div class="pt">Analyse JD</div><div class="ps">POST /analyse/ · RAG on resume → OpenAI → match score + gaps</div></div></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Job description</div>
+      <div class="field"><textarea id="f-jd" style="min-height:180px;" placeholder="Paste the full job description here...&#10;&#10;We are looking for a Senior Backend Engineer..."></textarea></div>
+      <div class="field"><label>Link to an application (optional)</label><select id="f-app-id"><option value="">— Select application —</option></select></div>
+      <button class="btn" id="btn-analyse" onclick="analyseJD()">Analyse against my resume</button>
+      <div class="fb" id="analyse-fb"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Result</div>
+      <div id="ap" style="color:var(--text3);font-size:13px;">Analysis result will appear here after you run it.</div>
+      <div class="rbox" id="result-box">
+        <div class="rs" id="r-score"></div>
+        <div class="rsec">Score breakdown</div>
+        <div class="breakdown-grid" id="r-breakdown"></div>
+        <div class="break-reason" id="r-breakdown-reason"></div>
+        <div class="rsec">Strong matches</div><div class="tags" id="r-matches"></div>
+        <div class="rsec">Gaps to address</div><div class="tags" id="r-gaps"></div>
+        <div class="rsec">Evidence from your resume</div><div class="evidence-list" id="r-evidence"></div>
+        <div class="rsm" id="r-summary"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ALL APPLICATIONS -->
+<div class="page" id="page-applications">
+  <div class="ph"><div class="ph-left"><div class="pt">All applications</div><div class="ps" id="apps-count">GET /applications/ · PATCH /applications/{id}/status</div></div></div>
+  <div class="card">
+    <table class="tbl">
+      <thead><tr><th>Company</th><th>Role</th><th>Status</th><th>Match</th><th>Applied</th><th>Update status</th></tr></thead>
+      <tbody id="apps-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- INTERVIEWER INTEL -->
+<div class="page" id="page-interviewer">
+  <div class="ph"><div class="ph-left"><div class="pt">Interviewer intelligence</div><div class="ps">POST /interviewer/research · research who will interview you + generate their likely questions</div></div></div>
+  <div class="grid2">
+    <div>
+      <div class="card">
+        <div class="card-title">Interviewer details</div>
+        <div class="field">
+          <label>Interviewer email *</label>
+          <input type="email" id="f-iv-email" placeholder="e.g. rajat@example.com">
+          <div class="field-hint">We extract the name and company from the email automatically</div>
+        </div>
+        <div class="field">
+          <label>Job description (optional but recommended)</label>
+          <textarea id="f-iv-jd" style="min-height:100px;" placeholder="Paste the JD so questions are tailored to the role..."></textarea>
+        </div>
+        <div class="field">
+          <label>Company name (if different from email domain)</label>
+          <input type="text" id="f-iv-company" placeholder="e.g. Google">
+        </div>
+        <button class="btn" id="btn-iv" onclick="researchInterviewer()">Research interviewer</button>
+        <div class="fb" id="iv-fb"></div>
+      </div>
+      <div class="card" style="background:var(--accent-light);border-color:var(--border2);">
+        <div class="card-title">How this works</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.8;">
+          <div style="margin-bottom:8px;">1. Extracts <strong>name + company</strong> from email</div>
+          <div style="margin-bottom:8px;">2. Researches their <strong>professional background</strong> using LLM knowledge</div>
+          <div style="margin-bottom:8px;">3. Identifies their <strong>technical focus areas</strong></div>
+          <div style="margin-bottom:8px;">4. Generates <strong>10 likely questions</strong> they'd ask, with reasoning</div>
+          <div style="color:var(--amber);font-size:12px;font-weight:500;">Note: If the person has limited public presence, questions are based on their role type and company — the system will tell you the confidence level.</div>
+        </div>
+      </div>
+    </div>
+    <div id="iv-result-panel">
+      <div style="color:var(--text3);font-size:13px;padding:20px 0;">Enter an interviewer email and click Research to see results.</div>
+      <div id="iv-result" style="display:none;">
+        <div class="person-card" id="iv-person-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+            <div>
+              <div class="person-name" id="iv-name"></div>
+              <div class="person-role" id="iv-role"></div>
+            </div>
+            <div class="conf-badge" id="iv-conf-badge"></div>
+          </div>
+          <div class="person-bio" id="iv-bio"></div>
+          <div class="tags" style="margin-top:10px;margin-bottom:0;" id="iv-focus"></div>
+        </div>
+        <div class="disclaimer" id="iv-disclaimer"></div>
+        <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:10px;" id="iv-q-header"></div>
+        <div id="iv-questions"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AGENT -->
+<div class="page" id="page-agent">
+  <div class="ph"><div class="ph-left"><div class="pt">Agent analysis</div><div class="ps">POST /agent/run · LangGraph: scrape → research → analyse → prep → cover letter</div></div></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Job details</div>
+      <div class="field">
+        <label>Job posting URL</label>
+        <input type="text" id="f-agent-url" placeholder="https://naukri.com/job-listing/...">
+      </div>
+      <div class="field">
+        <label>Paste JD text — use this if URL is from Naukri / LinkedIn (they block scraping)</label>
+        <textarea id="f-agent-jd" style="min-height:120px;" placeholder="Optional but recommended for Naukri/LinkedIn — paste the full job description here so the agent doesn't need to scrape..."></textarea>
+        <div class="field-hint">If JD text is provided, agent skips scraping and goes straight to research + analysis</div>
+      </div>
+      <div style="background:var(--bg3);border-radius:var(--r-sm);padding:12px;margin-bottom:12px;font-size:12px;color:var(--text2);line-height:1.8;border:1px solid var(--border);">
+        <strong style="color:var(--text);">Agent runs 5 autonomous steps:</strong><br>
+        1. Scrape URL <span style="color:var(--text3);">(or use pasted JD)</span><br>
+        2. Research the company<br>
+        3. Analyse JD vs your resume (RAG)<br>
+        4. Generate interview questions<br>
+        5. Write a tailored cover letter<br>
+        <span style="color:var(--amber);font-weight:500;">Takes ~30–60 seconds</span>
+      </div>
+      <button class="btn" id="btn-agent" onclick="runAgent()">Run agent</button>
+      <div class="fb" id="agent-fb"></div>
+    </div>
+    <div class="card" style="overflow-y:auto;max-height:85vh;">
+      <div class="card-title">Agent output</div>
+      <div id="agp" style="color:var(--text3);font-size:13px;">Paste a job URL (and optionally the JD text) then run the agent.</div>
+      <div class="agent-result" id="agent-result">
+        <div class="as2">
+          <div class="as-title">Company + role</div>
+          <div class="ag-head">
+            <div>
+              <div style="font-size:18px;font-weight:700;margin-bottom:4px;" id="ag-company"></div>
+              <div style="font-size:13px;color:var(--text2);" id="ag-role"></div>
+            </div>
+            <div class="ag-role-chip">Company intel</div>
+          </div>
+          <div class="research-panel" id="ag-research"></div>
+        </div>
+        <div class="as2">
+          <div class="as-title">Resume match</div>
+          <div style="font-size:32px;font-weight:700;letter-spacing:-.04em;margin-bottom:10px;" id="ag-score"></div>
+          <div class="rsec">Matches</div><div class="tags" id="ag-matches"></div>
+          <div class="rsec">Gaps</div><div class="tags" id="ag-gaps"></div>
+          <div class="rsm" style="margin-top:8px;" id="ag-summary"></div>
+        </div>
+        <div class="as2">
+          <div class="as-title">Interview prep</div>
+          <ol class="ql" id="ag-questions"></ol>
+        </div>
+        <div class="as2">
+          <div class="as-title">Cover letter</div>
+          <div class="cover-letter" id="ag-cover"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EMAIL LOGS -->
+<div class="page" id="page-emails">
+  <div class="ph"><div class="ph-left"><div class="pt">Email logs</div><div class="ps">GET /emails/ · classified by LLM via Celery worker (Phase 3)</div></div></div>
+  <div class="card">
+    <table class="tbl">
+      <thead><tr><th>Subject</th><th>Classification</th><th>Company detected</th><th>Confidence</th><th>Processed</th></tr></thead>
+      <tbody id="emails-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+const BASE='http://localhost:8000';
+let apps=[];
+
+function go(n,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+n).classList.add('active');
+  if(el)el.classList.add('active');
+  if(n==='analytics')loadAnalytics();
+  if(n==='applications'){renderTable();populateSel();}
+  if(n==='emails')loadEmails();
+  if(n==='analyse')populateSel();
+}
+
+async function checkAPI(){
+  try{
+    const r=await fetch(`${BASE}/health`,{signal:AbortSignal.timeout(1000000)});
+    if(r.ok){
+      document.getElementById('api-dot').className='conn-dot on';
+      document.getElementById('api-txt').textContent='API connected';
+      document.getElementById('badge-api').className='conn-badge connected';
+      checkGmail();return;
+    }
+  }catch(e){}
+  document.getElementById('api-dot').className='conn-dot off';
+  document.getElementById('api-txt').textContent='API offline';
+  document.getElementById('badge-api').className='conn-badge disconnected';
+}
+
+async function checkGmail(){
+  try{
+    const r=await fetch(`${BASE}/emails/`);
+    if(r.ok){
+      document.getElementById('gmail-dot').className='conn-dot on';
+      document.getElementById('gmail-txt').textContent='Gmail connected';
+      document.getElementById('badge-gmail').className='conn-badge connected';
+    }
+  }catch(e){}
+}
+
+function sc2(n){return n>=70?'sh':n>=50?'sm':'sl';}
+function fd(d){return new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'2-digit'});}
+function pc(s){return'pill pill-'+(s||'applied');}
+function exsc(n){if(!n)return null;const m=n.match(/Match score: (\d+)%/);return m?parseInt(m[1]):null;}
+function sfb(id,msg,type){const el=document.getElementById(id);el.textContent=msg;el.className='fb show '+type;}
+function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));}
+function renderBreakdownCard(label, score){
+  const safeLabel=esc(label);
+  const safeScore=Number.isFinite(Number(score))?`${Number(score)}%`:'—';
+  return `<div class="break-card"><div class="break-label">${safeLabel}</div><div class="break-score">${safeScore}</div></div>`;
+}
+function formatAgentResearch(text){
+  const raw=String(text||'').trim();
+  if(!raw)return '<div class="research-body">No company research available.</div>';
+
+  const cleaned=raw.replace(/\*\*/g,'').trim();
+  const blocks=cleaned.split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean);
+  const intro=[];
+  const items=[];
+
+  for(const block of blocks){
+    const match=block.match(/^(\d+)\.\s*([^:]+):\s*([\s\S]*)$/);
+    if(match){
+      items.push({
+        index:match[1],
+        title:match[2].trim(),
+        body:match[3].trim()
+      });
+    }else{
+      intro.push(block);
+    }
+  }
+
+  const introHtml=intro.length
+    ? `<div class="research-intro">${esc(intro.join('\n\n'))}</div>`
+    : '';
+
+  if(!items.length){
+    return `${introHtml}<div class="research-body">${esc(cleaned)}</div>`;
+  }
+
+  const itemsHtml=items.map(item=>`
+    <div class="research-item">
+      <div class="research-kicker">Section ${esc(item.index)}</div>
+      <div class="research-title">${esc(item.title)}</div>
+      <div class="research-body">${esc(item.body)}</div>
+    </div>
+  `).join('');
+
+  return `${introHtml}<div class="research-list">${itemsHtml}</div>`;
+}
+
+async function loadApps(){
+  try{
+    const r=await fetch(`${BASE}/applications/`);
+    if(!r.ok)return;
+    apps=await r.json();
+    renderDash();
+  }catch(e){}
+}
+
+function renderDash(){
+  document.getElementById('s-total').textContent=apps.length||'0';
+  document.getElementById('s-replied').textContent=apps.filter(a=>['replied','interview','offer'].includes(a.status)).length;
+  document.getElementById('s-interview').textContent=apps.filter(a=>a.status==='interview').length;
+  const scores=apps.map(a=>exsc(a.notes)).filter(Boolean);
+  document.getElementById('s-score').textContent=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)+'%':'—';
+  const el=document.getElementById('recent-list');
+  if(!apps.length){el.innerHTML='<div class="empty">No applications yet — log your first one</div>';return;}
+  el.innerHTML=`<table class="tbl"><thead><tr><th>Company</th><th>Role</th><th>Status</th><th>Match</th><th>Applied</th></tr></thead><tbody>${
+    apps.slice(0,6).map(a=>{const s=exsc(a.notes);return`<tr><td class="tc">${a.company}</td><td class="tr2">${a.role}</td><td><span class="${pc(a.status)}">${a.status}</span></td><td>${s?`<span class="score-pill ${sc2(s)}">${s}%</span>`:'<span style="color:var(--text3)">—</span>'}</td><td class="td">${fd(a.applied_date)}</td></tr>`;}).join('')
+  }</tbody></table>`;
+}
+
+function renderTable(){
+  document.getElementById('apps-count').textContent=`GET /applications/ · ${apps.length} total`;
+  const tb=document.getElementById('apps-tbody');
+  if(!apps.length){tb.innerHTML='<tr><td colspan="6" class="empty">No applications yet</td></tr>';return;}
+  tb.innerHTML=apps.map(a=>{const s=exsc(a.notes);return`<tr>
+    <td class="tc">${a.company}</td><td class="tr2">${a.role}</td>
+    <td><span class="${pc(a.status)}">${a.status}</span></td>
+    <td>${s?`<span class="score-pill ${sc2(s)}">${s}%</span>`:'<span style="color:var(--text3)">—</span>'}</td>
+    <td class="td">${fd(a.applied_date)}</td>
+    <td><div class="su">
+      <select id="sel-${a.id}">
+        <option value="applied" ${a.status==='applied'?'selected':''}>Applied</option>
+        <option value="replied" ${a.status==='replied'?'selected':''}>Replied</option>
+        <option value="interview" ${a.status==='interview'?'selected':''}>Interview</option>
+        <option value="rejected" ${a.status==='rejected'?'selected':''}>Rejected</option>
+        <option value="offer" ${a.status==='offer'?'selected':''}>Offer</option>
+      </select>
+      <button onclick="updateStatus('${a.id}')">Save</button>
+    </div></td>
+  </tr>`;}).join('');
+}
+
+async function updateStatus(id){
+  const status=document.getElementById('sel-'+id).value;
+  try{
+    await fetch(`${BASE}/applications/${id}/status`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});
+    await loadApps();renderTable();
+  }catch(e){}
+}
+
+function populateSel(){
+  const sel=document.getElementById('f-app-id');
+  if(!sel)return;
+  sel.innerHTML='<option value="">— Select application —</option>'+apps.map(a=>`<option value="${a.id}">${a.company} — ${a.role}</option>`).join('');
+}
+
+async function logApp(){
+  const company=document.getElementById('f-company').value.trim();
+  const role=document.getElementById('f-role').value.trim();
+  if(!company||!role){sfb('log-fb','Company and role are required','err');return;}
+  document.getElementById('btn-log').disabled=true;
+  sfb('log-fb','Saving...','loading');
+  try{
+    const r=await fetch(`${BASE}/applications/`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({company,role,source_url:document.getElementById('f-url').value.trim()||null,notes:document.getElementById('f-notes').value.trim()||null})});
+    if(!r.ok)throw new Error((await r.json()).detail||'Failed');
+    sfb('log-fb',`Saved: ${company} — ${role}`,'ok');
+    ['f-company','f-role','f-url','f-notes'].forEach(id=>document.getElementById(id).value='');
+    await loadApps();
+  }catch(e){sfb('log-fb',e.message.includes('fetch')?'Cannot reach localhost:8000 — is uvicorn running?':e.message,'err');}
+  finally{document.getElementById('btn-log').disabled=false;}
+}
+
+async function analyseJD(){
+  const jd=document.getElementById('f-jd').value.trim();
+  const appId=document.getElementById('f-app-id').value;
+  if(jd.length<100){sfb('analyse-fb','Paste the full JD — needs at least 100 characters','err');return;}
+  document.getElementById('btn-analyse').disabled=true;
+  document.getElementById('result-box').classList.remove('show');
+  document.getElementById('ap').style.display='block';
+  sfb('analyse-fb','Running RAG pipeline → OpenAI (~5–10 seconds)...','loading');
+  try{
+    const body={jd_text:jd};if(appId)body.application_id=appId;
+    const r=await fetch(`${BASE}/analyse/`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!r.ok)throw new Error((await r.json()).detail||'Failed');
+    const d=await r.json();
+    const el=document.getElementById('r-score');
+    el.textContent=d.match_score+'%';
+    el.style.color=d.match_score>=70?'var(--green)':d.match_score>=50?'var(--amber)':'var(--red)';
+    const breakdown=d.score_breakdown||{};
+    document.getElementById('r-breakdown').innerHTML=[
+      renderBreakdownCard('Skills', breakdown.skills_alignment),
+      renderBreakdownCard('Experience', breakdown.experience_alignment),
+      renderBreakdownCard('Domain', breakdown.domain_alignment)
+    ].join('');
+    document.getElementById('r-breakdown-reason').textContent=
+      breakdown.overall_reason||'No score rationale provided.';
+    document.getElementById('r-matches').innerHTML=(d.strong_matches||[]).map(s=>`<span class="tag tg">${s}</span>`).join('');
+    document.getElementById('r-gaps').innerHTML=(d.gaps||[]).map(s=>`<span class="tag tr3">${s}</span>`).join('');
+    document.getElementById('r-evidence').innerHTML=
+      (d.evidence||[]).length
+        ? (d.evidence||[]).map(item=>`<div class="evidence-item">${esc(item)}</div>`).join('')
+        : '<div class="evidence-item" style="color:var(--text3);">No resume evidence returned.</div>';
+    document.getElementById('r-summary').textContent=d.summary;
+    document.getElementById('ap').style.display='none';
+    document.getElementById('result-box').classList.add('show');
+    sfb('analyse-fb','Analysis complete','ok');
+    await loadApps();
+  }catch(e){sfb('analyse-fb',e.message.includes('fetch')?'Cannot reach localhost:8000':e.message,'err');}
+  finally{document.getElementById('btn-analyse').disabled=false;}
+}
+
+async function researchInterviewer(){
+  const email=document.getElementById('f-iv-email').value.trim();
+  const jd=document.getElementById('f-iv-jd').value.trim();
+  const company=document.getElementById('f-iv-company').value.trim();
+  if(!email||!email.includes('@')){sfb('iv-fb','Please enter a valid email address','err');return;}
+  document.getElementById('btn-iv').disabled=true;
+  sfb('iv-fb','Researching interviewer + generating questions (~10–15 seconds)...','loading');
+  document.getElementById('iv-result').style.display='none';
+  try{
+    const r=await fetch(`${BASE}/interviewer/research`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,jd_text:jd,company_name:company})});
+    if(!r.ok)throw new Error((await r.json()).detail||'Failed');
+    const d=await r.json();
+    const res=d.research||{};
+
+    // person card
+    document.getElementById('iv-name').textContent=d.interviewer_name||'Unknown';
+    document.getElementById('iv-role').textContent=res.role?`${res.role} at ${d.company}`:`${d.company}`;
+    document.getElementById('iv-bio').textContent=res.background||res.company_context||'No detailed background found.';
+
+    // confidence badge
+    const conf=res.confidence||'none';
+    const confEl=document.getElementById('iv-conf-badge');
+    const confLabels={high:'High confidence',medium:'Medium confidence',low:'Low confidence',none:'Limited info'};
+    confEl.textContent=confLabels[conf]||'Unknown';
+    confEl.className=`conf-badge conf-${conf}`;
+
+    // technical focus tags
+    const focus=res.technical_focus||[];
+    document.getElementById('iv-focus').innerHTML=focus.map(f=>`<span class="tag tb">${f}</span>`).join('');
+
+    // disclaimer
+    document.getElementById('iv-disclaimer').textContent=d.disclaimer||'';
+
+    // questions
+    const qs=d.questions||[];
+    document.getElementById('iv-q-header').textContent=`${qs.length} likely questions from ${d.interviewer_name||'this interviewer'}`;
+    document.getElementById('iv-questions').innerHTML=qs.map(q=>`
+      <div class="q-card">
+        <div class="q-text">${q.question}</div>
+        <div class="q-why">💡 ${q.why}</div>
+        <div class="q-meta">
+          <span class="q-type qt-${(q.type||'technical').replace(/\s+/g,'-')}">${q.type||'technical'}</span>
+          <span class="q-diff ${q.difficulty||'medium'}">${q.difficulty||'medium'}</span>
+        </div>
+      </div>`).join('');
+
+    document.getElementById('iv-result').style.display='block';
+    sfb('iv-fb','Research complete','ok');
+  }catch(e){sfb('iv-fb',e.message.includes('fetch')?'Cannot reach localhost:8000':e.message,'err');}
+  finally{document.getElementById('btn-iv').disabled=false;}
+}
+
+async function runAgent(){
+  const url = document.getElementById('f-agent-url').value.trim();
+  const jdText = document.getElementById('f-agent-jd').value.trim();
+
+  // URL is still required — even if scraping fails we use it for context
+  if(!url.startsWith('http')){
+    sfb('agent-fb', 'Enter a valid URL starting with http', 'err');
+    return;
+  }
+
+  document.getElementById('btn-agent').disabled = true;
+  document.getElementById('agent-result').classList.remove('show');
+  document.getElementById('agp').style.display = 'block';
+
+  // Tell the user which mode we're running in
+  const mode = jdText.length > 100
+    ? 'JD text provided — skipping scrape → researching → analysing (~20–30s)...'
+    : 'Scraping URL → researching → analysing → generating (~30–60s)...';
+  sfb('agent-fb', mode, 'loading');
+
+  try {
+    const r = await fetch(`${BASE}/agent/run`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        job_url: url,
+        jd_text: jdText   // empty string if not provided — backend handles it
+      })
+    });
+
+    if(!r.ok) {
+      const errData = await r.json();
+      throw new Error(errData.detail || 'Agent failed');
+    }
+
+    const d = await r.json();
+
+    if(d.error === 'scrape_failed') {
+  // Show the specific message from the tool — tells user exactly what to do
+    const msg = d.error_message || 'Could not scrape this URL.';
+    sfb('agent-fb', msg, 'err');
+    document.getElementById('agp').innerHTML =
+      `<div style="background:var(--amber-bg);border:1px solid var(--amber-border);border-radius:var(--r-sm);padding:14px 16px;font-size:13px;color:var(--amber);line-height:1.6;">
+        <strong style="display:block;margin-bottom:6px;">Could not scrape this job page</strong>
+        ${msg}
+      </div>`;
+    document.getElementById('agp').style.display = 'block';
+    // Scroll to JD textarea so user knows what to do next
+    document.getElementById('f-agent-jd').scrollIntoView({behavior:'smooth'});
+    document.getElementById('f-agent-jd').focus();
+    return;
+  }
+
+    // Company + role section
+    document.getElementById('ag-company').textContent = d.company_name || 'Company not extracted';
+    document.getElementById('ag-role').textContent = d.job_title || 'Role not extracted';
+    document.getElementById('ag-research').innerHTML = formatAgentResearch(d.company_research);
+
+    // Resume match section
+    const ra = d.resume_analysis || {};
+    const agsc = document.getElementById('ag-score');
+
+    if(ra.match_score) {
+      agsc.textContent = ra.match_score + '%';
+      agsc.style.color = ra.match_score >= 70
+        ? 'var(--green)'
+        : ra.match_score >= 50
+          ? 'var(--amber)'
+          : 'var(--red)';
+    } else {
+      agsc.textContent = '—';
+      agsc.style.color = 'var(--text3)';
+    }
+
+    document.getElementById('ag-matches').innerHTML =
+      (ra.strong_matches || []).map(s => `<span class="tag tg">${s}</span>`).join('') ||
+      '<span style="color:var(--text3);font-size:12px;">No matches found</span>';
+
+    document.getElementById('ag-gaps').innerHTML =
+      (ra.gaps || []).map(s => `<span class="tag tr3">${s}</span>`).join('') ||
+      '<span style="color:var(--text3);font-size:12px;">No gaps identified</span>';
+
+    document.getElementById('ag-summary').textContent = ra.summary || '';
+
+    // Interview questions
+    const questions = d.interview_questions || [];
+    if(questions.length) {
+      document.getElementById('ag-questions').innerHTML =
+        questions.map(q => `<li>${typeof q === 'object' ? q.question || JSON.stringify(q) : q}</li>`).join('');
+    } else {
+      document.getElementById('ag-questions').innerHTML =
+        '<li style="color:var(--text3);">No questions generated — try providing JD text directly</li>';
+    }
+
+    // Cover letter
+    document.getElementById('ag-cover').textContent =
+      d.cover_letter || 'No cover letter generated.';
+
+    document.getElementById('agp').style.display = 'none';
+    document.getElementById('agent-result').classList.add('show');
+
+    // Show what actually worked vs what failed
+    const hasData = d.company_name || d.job_title || ra.match_score;
+    sfb(
+      'agent-fb',
+      hasData
+        ? 'Agent complete' + ((!d.company_name || !ra.match_score) ? ' — some data missing, try pasting JD text' : '')
+        : 'Agent completed but could not extract data — please paste the JD text directly',
+      hasData ? 'ok' : 'err'
+    );
+
+  } catch(e) {
+    sfb(
+      'agent-fb',
+      e.message.includes('fetch')
+        ? 'Cannot reach localhost:8000 — is uvicorn running?'
+        : e.message,
+      'err'
+    );
+  } finally {
+    document.getElementById('btn-agent').disabled = false;
+  }
+}
+
+async function loadAnalytics(){
+  try{
+    const[fr,pr]=await Promise.all([fetch(`${BASE}/analytics/funnel`),fetch(`${BASE}/analytics/patterns`)]);
+    if(fr.ok){
+      const f=await fr.json();
+      document.getElementById('f-applied').textContent=f.total_applied??'—';
+      document.getElementById('f-replied').textContent=f.total_replied??'—';
+      document.getElementById('f-interview').textContent=f.total_interviews??'—';
+      document.getElementById('f-offer').textContent=f.total_offers??'—';
+      document.getElementById('f-rejected').textContent=f.total_rejected??'—';
+      if(f.reply_rate)document.getElementById('f-rr').textContent=f.reply_rate+'%';
+      if(f.interview_rate)document.getElementById('f-ir').textContent=f.interview_rate+'%';
+    }
+    const pd=document.getElementById('patterns-display');
+    if(pr.ok){
+      const p=await pr.json();
+      if(p.message){pd.innerHTML=`<div class="empty">${p.message}</div>`;return;}
+      pd.innerHTML=`<div class="insight-box">${p.insight||''}</div>
+      <div class="grid3" style="margin-bottom:16px;">
+        <div class="stat"><div class="stat-label">Avg match</div><div class="stat-val">${p.avg_match_score??'—'}%</div></div>
+        <div class="stat"><div class="stat-label">High match ≥70%</div><div class="stat-val">${p.high_match_applications??0}</div></div>
+        <div class="stat"><div class="stat-label">Low match &lt;50%</div><div class="stat-val">${p.low_match_applications??0}</div></div>
+      </div>
+      <div class="card-title">Top matches</div>
+      ${(p.top_matches||[]).map(m=>`<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);">
+        <span style="font-weight:600;flex:1">${m.company}</span>
+        <span style="color:var(--text2);font-size:13px;flex:1.5">${m.role}</span>
+        <span class="score-pill ${sc2(m.score)}">${m.score}%</span>
+        <span class="${pc(m.status)}">${m.status}</span>
+      </div>`).join('')}`;
+    }
+  }catch(e){document.getElementById('patterns-display').innerHTML='<div class="empty">Could not load — is the API running?</div>';}
+}
+
+async function loadEmails(){
+  const tb=document.getElementById('emails-tbody');
+  try{
+    const r=await fetch(`${BASE}/emails/`);
+    if(!r.ok)throw new Error();
+    const logs=await r.json();
+    if(!logs.length){tb.innerHTML='<tr><td colspan="5" class="empty">No emails processed yet — run the Celery worker to poll Gmail</td></tr>';return;}
+    const cc={INTERVIEW_INVITE:'var(--green)',REJECTION:'var(--red)',RECRUITER_PING:'var(--amber)',NOISE:'var(--text3)',FOLLOW_UP:'var(--blue)'};
+    tb.innerHTML=logs.map(e=>`<tr>
+      <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;">${e.subject||'—'}</td>
+      <td><span style="font-size:12px;font-weight:600;color:${cc[e.classification]||'var(--text2)'}">${e.classification||'—'}</span></td>
+      <td class="tr2">${e.company_detected||'—'}</td>
+      <td class="td">${e.confidence?(parseFloat(e.confidence)*100).toFixed(0)+'%':'—'}</td>
+      <td class="td">${e.processed_at?fd(e.processed_at):'—'}</td>
+    </tr>`).join('');
+  }catch(e){tb.innerHTML='<tr><td colspan="5" class="empty">GET /emails/ endpoint not found — add app/api/emails.py</td></tr>';}
+}
+
+checkAPI();
+loadApps();
+setInterval(checkAPI,300000);
+setInterval(loadApps,300000);
+</script>
+</body>
+</html>
