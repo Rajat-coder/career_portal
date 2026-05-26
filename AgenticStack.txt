@@ -1,0 +1,122 @@
+============================================================
+            AGENTICSTACK — CODEBASE MAP
+            Generated: 2026-05-26 12:46:17
+            Auto sync: every 1 hour
+            WARNING: Run 'agenticstack update' to force refresh anytime
+            ============================================================
+
+            ============================================================
+SECTION 1: WHERE THINGS LIVE
+============================================================
+
+[MODELS]
+  app/models/__init__.py -> Initializes the models module.
+  app/models/applications.py -> Manages the application and application status models.
+  app/models/email_log.py -> Handles the email log model for tracking email communications.
+  app/models/eval_log.py -> Defines the eval log model for evaluation tracking.
+
+[VIEWS]
+  app/apis/interviewer.py -> Manages HTTP requests related to the interviewer function.
+
+[SERVICES]
+  app/services/analysis_service.py -> Provides analysis-related services and functionality.
+  app/services/classifier_service.py -> Offers email classification services.
+  app/services/eval_service.py -> Contains services for evaluation logging and analysis.
+  app/services/gmail_service.py -> Interacts with Gmail for fetching and processing emails.
+  app/services/resume_service.py -> Manages resume-related functionalities for analysis and storage.
+  app/services/interviewer_service.py -> Supports the interviewer-related services.
+
+[OTHER]
+  app/__init__.py -> Initializes the app module.
+  app/agent/graph.py -> Handles the logic and structure for running agent graphs.
+  app/agent/nodes.py -> Manages various nodes used in agent processing.
+  app/agent/schemas.py -> Defines schema for agent-related operations.
+  app/agent/state.py -> Maintains the agent state configuration.
+  app/agent/tools.py -> Provides various tools for agent operations, including scraping and analysis.
+  app/apis/agent.py -> Manages API endpoints related to agent actions.
+  app/apis/analysis.py -> Handles analysis-related API endpoints.
+  app/apis/analytics.py -> Provides endpoints for retrieving analytics data.
+  app/apis/applications.py -> Manages application-related API endpoints.
+  app/apis/emails.py -> Handles email-related API endpoints.
+  app/apis/health.py -> Provides a health check endpoint.
+  app/core/config.py -> Manages configuration and settings for the application.
+  app/db/init_vector.py -> Initializes vector functionality in the database.
+  app/db/session.py -> Manages database sessions and base model definitions.
+  app/main.py -> Entry point for application initialization and configuration.
+  app/schemas/applications.py -> Defines schemas for applications-related API data.
+  celery_app.py -> Configures the Celery application for asynchronous tasks.
+  scripts/ingest_resume.py -> Script for ingesting resumes into the database.
+  scripts/run_evals.py -> Script for running evaluations.
+  app/tasks/__init__.py -> Initializes the tasks module.
+  app/tasks/email_poller.py -> Polls for emails periodically and executes tasks.
+
+============================================================
+SECTION 2: CHANGE RULES
+============================================================
+
+When adding a model field:
+  Step 1: Edit app/models/[appropriate model].py
+  Step 2: If modifications affect API data, modify app/schemas/[appropriate schema].py
+  Step 3: Update corresponding database logic in app/db/session.py if needed
+
+When adding a new endpoint:
+  Step 1: Edit app/apis/[appropriate api].py to define the endpoint.
+  Step 2: If a new service is needed, also edit app/services/[appropriate service].py
+  Step 3: Update or create corresponding schema in app/schemas/[appropriate schema].py
+
+When adding a new model:
+  Step 1: Edit app/models/[new model].py
+  Step 2: Modify app/db/session.py to include the new model in session handling
+  Step 3: If model is exposed via API, edit app/schemas/[appropriate schema].py to serialize it
+
+When adding business logic:
+  Step 1: Edit app/services/[appropriate service].py
+  Step 2: If business logic affects agents, modify app/agent/[appropriate file].py
+  Step 3: If business logic involves data analytics, update app/apis/analytics.py
+
+============================================================
+SECTION 3: FIELD EXPOSURE MAP
+============================================================
+
+Application -> EXPOSED (serializer: app/schemas/applications.py)
+ApplicationStatus -> INTERNAL (no serializer found)
+EmailLog -> INTERNAL (no serializer found)
+EvalLog -> INTERNAL (no serializer found)
+
+============================================================
+SECTION 4: HOW-TO GUIDES
+============================================================
+
+How to add a model field:
+  Step 1: Edit app/models/[appropriate model].py to add the new field to the model class.
+  Step 2: If the model is exposed via an API, update app/schemas/[appropriate schema].py to include the new field.
+  Step 3: Update the database schema if necessary by modifying app/db/session.py.
+
+How to add a new API endpoint:
+  Step 1: Edit app/apis/[appropriate api].py to create the new endpoint function.
+  Step 2: If the endpoint interacts with services, also edit app/services/[appropriate service].py.
+  Step 3: If necessary, define or update the data schema in app/schemas/[appropriate schema].py to match the endpoint requirements.
+
+============================================================
+SECTION 5: AGENT NOTES
+============================================================
+
+1. Separation of concerns is heavily utilized: ensure modifications are done in the correct module (models, schemas, APIs, etc.).
+
+2. Any changes to data models should be carefully reflected in the corresponding schema to maintain API consistency.
+
+3. API endpoints are distributed across multiple files in the apis/ directory; ensure to use the appropriate file for the specific functionality.
+
+4. Database session management is centralized in app/db/session.py; any changes affecting models should be reviewed here.
+
+5. Service logic is encapsulated within separate service files, enforcing modularity. Ensure logical changes are done within the correct service file.
+
+6. Entry point for application is app/main.py; exercise caution when making changes here, as it impacts overall app initialization.
+
+7. Celery tasks and handling are managed with celery_app.py; changes to asynchronous task logic should be consistent with this configuration.
+
+8. The agent directory contains significant non-linear logic (graphs, nodes, tools); any edits should consider the overall behavior of agent-based operations.
+
+9. Email handling and classification are managed via specific service files, especially important for maintaining communication and scraping operations.
+
+10. Testing information was not provided; ensure that any code modifications are covered with appropriate unit and integration tests.

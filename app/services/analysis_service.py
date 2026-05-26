@@ -57,19 +57,56 @@ def _score_chunk_against_jd(jd_text: str, doc: Document, vector_distance: float)
     return final_score
 
 
-def rerank_resume_chunks(jd_text: str, retrieved_docs_with_scores: list[tuple[Document, float]], top_n: int = 4) -> list[Document]:
+def score_resume_candidates(
+    jd_text: str,
+    retrieved_docs_with_scores: list[tuple[Document, float]],
+) -> list[dict]:
     """
-    Retrieve candidate chunks first, then rerank them using a simple heuristic.
+    Build a scored candidate list from vector-retrieved resume chunks.
+    Each candidate keeps both vector similarity info and rerank score.
     """
-    scored = []
+    scored_candidates = []
 
-    for doc, vector_distance in retrieved_docs_with_scores:
+    for original_rank, (doc, vector_distance) in enumerate(retrieved_docs_with_scores, start=1):
         rerank_score = _score_chunk_against_jd(jd_text, doc, vector_distance)
-        scored.append((doc, rerank_score))
 
-    scored.sort(key=lambda x: x[1], reverse=True)
+        scored_candidates.append({
+            "doc": doc,
+            "original_rank": original_rank,
+            "vector_distance": vector_distance,
+            "rerank_score": rerank_score,
+            "section": doc.metadata.get("section", "general"),
+            "source": doc.metadata.get("source", "resume"),
+            "preview": doc.page_content[:200],
+        })
 
-    return [doc for doc, _ in scored[:top_n]]
+    return scored_candidates
+
+
+def rerank_resume_chunks(
+    jd_text: str,
+    retrieved_docs_with_scores: list[tuple[Document, float]],
+    top_n: int = 4,
+) -> tuple[list[Document], list[dict]]:
+    """
+    Score all candidate chunks, sort them by rerank score,
+    and return both selected docs and the full diagnostics list.
+    """
+    scored_candidates = score_resume_candidates(jd_text, retrieved_docs_with_scores)
+
+    scored_candidates.sort(key=lambda x: x["rerank_score"], reverse=True)
+
+    selected_docs = [item["doc"] for item in scored_candidates[:top_n]]
+
+    for final_rank, item in enumerate(scored_candidates[:top_n], start=1):
+        item["selected"] = True
+        item["final_rank"] = final_rank
+
+    for item in scored_candidates[top_n:]:
+        item["selected"] = False
+        item["final_rank"] = None
+
+    return selected_docs, scored_candidates
 
 
 
@@ -78,24 +115,42 @@ def analyse_job(jd_text: str) -> dict:
     # STEP 1 — Retrieval: find relevant resume chunks
     store = get_vectorstore()
     candidate_chunks_with_scores = store.similarity_search_with_score(jd_text, k=8)
-    relevant_chunks = rerank_resume_chunks(
+
+    relevant_chunks, scored_candidates = rerank_resume_chunks(
         jd_text=jd_text,
         retrieved_docs_with_scores=candidate_chunks_with_scores,
         top_n=4,
     )
     retrieved_context = [
-        {
-            "chunk_id": i + 1,
-            "preview": doc.page_content[:200],
-            "section": doc.metadata.get("section", "unknown"),
-            "source": doc.metadata.get("source", "resume"),
-        }
-        for i, doc in enumerate(relevant_chunks)
-    ]
+            {
+                "chunk_id": i + 1,
+                "preview": doc.page_content[:200],
+                "section": doc.metadata.get("section", "unknown"),
+                "source": doc.metadata.get("source", "resume"),
+            }
+            for i, doc in enumerate(relevant_chunks)
+        ]
     resume_context = "\n\n".join([
             f"[Resume Chunk {i+1}]\n{doc.page_content}"
             for i, doc in enumerate(relevant_chunks)
         ])
+    retrieval_diagnostics = {
+            "candidate_count": len(scored_candidates),
+            "selected_count": len(relevant_chunks),
+            "candidates": [
+                {
+                    "original_rank": item["original_rank"],
+                    "final_rank": item["final_rank"],
+                    "selected": item["selected"],
+                    "section": item["section"],
+                    "source": item["source"],
+                    "preview": item["preview"],
+                    "vector_distance": round(float(item["vector_distance"]), 4),
+                    "rerank_score": round(float(item["rerank_score"]), 4),
+                }
+                for item in scored_candidates
+            ],
+        }
 
     # STEP 2 — Augmentation: build the prompt
     prompt = ChatPromptTemplate.from_template("""
@@ -150,11 +205,25 @@ def analyse_job(jd_text: str) -> dict:
         })
     result_dict = result.model_dump()
     result_dict["retrieved_context"] = retrieved_context
+    result_dict["retrieval_diagnostics"] = retrieval_diagnostics
+
+    evaluated_answer = f"""
+            Match Score: {result.match_score}
+            Summary: {result.summary}
+            Strong Matches: {", ".join(result.strong_matches)}
+            Gaps: {", ".join(result.gaps)}
+            Evidence: {" | ".join(result.evidence)}
+            Score Breakdown:
+            - Skills Alignment: {result.score_breakdown.skills_alignment}
+            - Experience Alignment: {result.score_breakdown.experience_alignment}
+            - Domain Alignment: {result.score_breakdown.domain_alignment}
+            - Overall Reason: {result.score_breakdown.overall_reason}
+            """.strip()
 
     try:
         evaluate_rag_response(
             question=jd_text[:500],
-            answer=result.summary,
+            answer=evaluated_answer,
             contexts=[doc.page_content for doc in relevant_chunks],
         )
     except Exception:

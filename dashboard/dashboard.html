@@ -477,7 +477,9 @@ html,body{background:var(--bg);color:var(--text);font-family:var(--font);min-hei
 </div>
 
 <script>
-const BASE='http://localhost:8000';
+const BASE = new URLSearchParams(window.location.search).get('api')
+  || window.localStorage.getItem('API_BASE')
+  || 'http://localhost:8080';
 let apps=[];
 
 function go(n,el){

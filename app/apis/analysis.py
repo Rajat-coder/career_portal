@@ -14,6 +14,7 @@ class AnalyseRequest(BaseModel):
 
 class AnalyseResponse(ResumeAnalysisResult):
     retrieved_context: list[dict] = Field(default_factory=list)
+    retrieval_diagnostics: dict = Field(default_factory=dict)
 
 @router.post("/", response_model=AnalyseResponse)
 def analyse(payload: AnalyseRequest, db: Session = Depends(get_db)):
