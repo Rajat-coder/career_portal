@@ -1,7 +1,8 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Body
 from pydantic import BaseModel
 from app.models.applications import Application
 from app.schemas.applications import ApplicationSchema
+from pydantic import ValidationError
 
 router = APIRouter(prefix="/applications", tags=["applications"])
 
