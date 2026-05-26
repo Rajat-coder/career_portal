@@ -1,4 +1,15 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException
+from app.models.applications import Application
+
+router = APIRouter()
+
+@router.post("/applications")
+def create_application(application: Application):
+    try:
+        application.validate_notes()
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    # Proceed with saving the applicationfrom fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models.applications import Application

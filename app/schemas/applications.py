@@ -1,4 +1,13 @@
-from pydantic import BaseModel, HttpUrl
+from pydantic import BaseModel, validator
+
+class ApplicationSchema(BaseModel):
+    notes: str
+
+    @validator('notes')
+    def notes_length(cls, v):
+        if len(v) > 150:
+            raise ValueError("Notes cannot exceed 150 characters.")
+        return vfrom pydantic import BaseModel, HttpUrl
 from datetime import datetime
 from uuid import UUID
 from app.models.applications import ApplicationStatus
