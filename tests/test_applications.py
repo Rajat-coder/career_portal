@@ -1,7 +1,13 @@
-import pytest
-from app.models.applications import Application
+from fastapi.testclient import TestClient
+from app.main import app
 
-def test_application_notes_validation():
-    application = Application(notes="a" * 151)
-    with pytest.raises(ValueError, match="Notes cannot exceed 150 characters."):
-        application.validate_notes()
+client = TestClient(app)
+
+def test_create_application_notes_too_long():
+    response = client.post("/applications", json={"notes": "a" * 151})
+    assert response.status_code == 400
+    assert response.json() == {"detail": "Notes cannot exceed 150 characters."}
+
+def test_create_application_notes_valid():
+    response = client.post("/applications", json={"notes": "a" * 150})
+    assert response.status_code == 200

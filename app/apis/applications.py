@@ -1,3 +1,10 @@
+@router.post("/applications")
+def create_application(application: ApplicationCreate):
+    if application.notes and len(application.notes) > 150:
+        raise HTTPException(status_code=400, detail="Notes cannot exceed 150 characters.")
+    # Further processing of the application
+from fastapi import HTTPException
+
 from fastapi import APIRouter, HTTPException
 from app.models.applications import Application
 

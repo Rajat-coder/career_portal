@@ -1,5 +1,15 @@
 from pydantic import BaseModel, validator
 
+class ApplicationCreate(BaseModel):
+    notes: str
+
+    @validator('notes')
+    def notes_length(cls, v):
+        if len(v) > 150:
+            raise ValueError('Notes cannot exceed 150 characters.')
+        return v
+from pydantic import BaseModel, validator
+
 class ApplicationSchema(BaseModel):
     notes: str
 
