@@ -1,22 +1,17 @@
-from pydantic import BaseModel, HttpUrl
-from datetime import datetime
-from uuid import UUID
-from app.models.applications import ApplicationStatus
+from pydantic import BaseModel, validator
 
-class ApplicationCreate(BaseModel):
+class ApplicationSchema(BaseModel):
     company: str
     role: str
-    source_url: str | None = None
-    jd_text: str | None = None
-    notes: str | None = None
+    status: str
+    applied_date: str
+    jd_text: str = None
+    source_url: str = None
+    resume_version: str = "v1"
+    notes: str = None
 
-class ApplicationResponse(BaseModel):
-    id: UUID
-    company: str
-    role: str
-    status: ApplicationStatus
-    applied_date: datetime
-    resume_version: str
-
-    class Config:
-        from_attributes = True   # lets Pydantic read SQLAlchemy objects
+    @validator('notes')
+    def notes_length(cls, v):
+        if v is not None and len(v) > 150:
+            raise ValueError('Notes cannot exceed 150 characters.')
+        return v

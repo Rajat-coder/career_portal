@@ -24,3 +24,8 @@ class Application(Base):
     source_url = Column(String(500), nullable=True)
     resume_version = Column(String(50), default="v1")
     notes = Column(Text, nullable=True)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.notes and len(self.notes) > 150:
+            raise ValueError("Notes cannot exceed 150 characters.")
