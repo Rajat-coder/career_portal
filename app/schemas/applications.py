@@ -1,22 +1,15 @@
-from pydantic import BaseModel, HttpUrl
-from datetime import datetime
-from uuid import UUID
-from app.models.applications import ApplicationStatus
+from pydantic import BaseModel, constr
 
-class ApplicationCreate(BaseModel):
+class ApplicationSchema(BaseModel):
+    id: str
     company: str
     role: str
-    source_url: str | None = None
-    jd_text: str | None = None
-    notes: str | None = None
-
-class ApplicationResponse(BaseModel):
-    id: UUID
-    company: str
-    role: str
-    status: ApplicationStatus
-    applied_date: datetime
+    status: str
+    applied_date: str
+    jd_text: str = None
+    source_url: str = None
     resume_version: str
+    notes: constr(max_length=150) = None  # Added length constraint
 
     class Config:
-        from_attributes = True   # lets Pydantic read SQLAlchemy objects
+        orm_mode = True
