@@ -1,43 +1,30 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models.applications import Application
-from app.schemas.applications import ApplicationCreate, ApplicationResponse
+from app.schemas.applications import ApplicationCreate, ApplicationUpdate
 
 router = APIRouter(prefix="/applications", tags=["applications"])
 
-@router.post("/", response_model=ApplicationResponse, status_code=201)
-def create_application(payload: ApplicationCreate, db: Session = Depends(get_db)):
-    # Depends(get_db) calls get_db(), gets a session, injects it here
-    app = Application(**payload.model_dump())
-    db.add(app)
+@router.post("/create")
+def create_application(application: ApplicationCreate, db: Session = Depends(get_db)):
+    if len(application.notes) > 150:
+        raise HTTPException(status_code=400, detail="Notes cannot exceed 150 characters.")
+    new_application = Application(**application.dict())
+    db.add(new_application)
     db.commit()
-    db.refresh(app)   # refreshes the object with DB-generated values (id, applied_date)
-    return app
+    db.refresh(new_application)
+    return new_application
 
-@router.get("/", response_model=list[ApplicationResponse])
-def list_applications(db: Session = Depends(get_db)):
-    return db.query(Application).order_by(Application.applied_date.desc()).all()
-
-@router.get("/{app_id}", response_model=ApplicationResponse)
-def get_application(app_id: str, db: Session = Depends(get_db)):
-    app = db.query(Application).filter(Application.id == app_id).first()
-    if not app:
+@router.put("/update/{application_id}")
+def update_application(application_id: str, application: ApplicationUpdate, db: Session = Depends(get_db)):
+    db_application = db.query(Application).filter(Application.id == application_id).first()
+    if not db_application:
         raise HTTPException(status_code=404, detail="Application not found")
-    return app
-
-
-from pydantic import BaseModel
-
-class StatusUpdate(BaseModel):
-    status: str
-
-@router.patch("/{app_id}/status", response_model=ApplicationResponse)
-def update_status(app_id: str, payload: StatusUpdate, db: Session = Depends(get_db)):
-    app = db.query(Application).filter(Application.id == app_id).first()
-    if not app:
-        raise HTTPException(status_code=404, detail="Not found")
-    app.status = payload.status
+    if len(application.notes) > 150:
+        raise HTTPException(status_code=400, detail="Notes cannot exceed 150 characters.")
+    for key, value in application.dict().items():
+        setattr(db_application, key, value)
     db.commit()
-    db.refresh(app)
-    return app
+    db.refresh(db_application)
+    return db_application
