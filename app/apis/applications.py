@@ -1,4 +1,28 @@
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException
+from app.models.applications import Application
+
+router = APIRouter()
+
+@router.post("/applications")
+def create_application(application_data):
+    application = Application(**application_data)
+    try:
+        application.validate_notes()
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    # Save application logic here
+    return {"message": "Application created successfully"}
+
+@router.put("/applications/{application_id}")
+def update_application(application_id: str, application_data):
+    # Fetch application logic here
+    application = Application(**application_data)
+    try:
+        application.validate_notes()
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    # Update application logic here
+    return {"message": "Application updated successfully"}from fastapi import APIRouter, HTTPException, Depends
 from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models.applications import Application
