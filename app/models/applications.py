@@ -23,4 +23,8 @@ class Application(Base):
     jd_text = Column(Text, nullable=True)       # job description — used in Phase 2
     source_url = Column(String(500), nullable=True)
     resume_version = Column(String(50), default="v1")
-    notes = Column(Text, nullable=True)
+    notes = Column(String(150), nullable=True)
+
+    def validate_notes(self):
+        if self.notes and len(self.notes) > 150:
+            raise ValueError("Notes cannot exceed 150 characters.")
