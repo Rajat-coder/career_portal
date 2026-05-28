@@ -1,4 +1,4 @@
-from pydantic import BaseModel, HttpUrl
+from pydantic import BaseModel, validator, HttpUrl
 from datetime import datetime
 from uuid import UUID
 from app.models.applications import ApplicationStatus

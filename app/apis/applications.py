@@ -6,6 +6,16 @@ from app.schemas.applications import ApplicationCreate, ApplicationResponse
 
 router = APIRouter(prefix="/applications", tags=["applications"])
 
+@router.middleware("http")
+async def validate_notes_length(request: Request, call_next):
+    if request.method in ("POST", "PUT"):
+        body = await request.json()
+        notes = body.get("notes", "")
+        if len(notes) > 150:
+            return HTTPException(status_code=400, detail="Notes cannot exceed 150 characters.")
+    response = await call_next(request)
+    return response
+
 @router.post("/", response_model=ApplicationResponse, status_code=201)
 def create_application(payload: ApplicationCreate, db: Session = Depends(get_db)):
     # Depends(get_db) calls get_db(), gets a session, injects it here
