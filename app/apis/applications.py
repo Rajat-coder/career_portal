@@ -8,7 +8,8 @@ def create_application(application: ApplicationCreate):
     # Further processing of the application
 from fastapi import HTTPException
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Depends
+from app.schemas.applications import Application, Request
 from app.models.applications import Application
 
 router = APIRouter()

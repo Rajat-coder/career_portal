@@ -1,4 +1,4 @@
-from pydantic import BaseModel, constr, validator
+from pydantic import BaseModel, validator, constr, validator
 
 class ApplicationCreate(BaseModel):
     notes: constr(max_length=150) = None
