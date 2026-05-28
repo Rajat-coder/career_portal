@@ -1,8 +1,10 @@
+import logging
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from app.services.interviewer_service import research_interviewer
 
 router = APIRouter(prefix="/interviewer", tags=["interviewer"])
+logger = logging.getLogger(__name__)
 
 class InterviewerRequest(BaseModel):
     email: str
@@ -24,4 +26,5 @@ def research(payload: InterviewerRequest):
         )
         return result
     except Exception as e:
+        logger.error(f"Error occurred in /research endpoint: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
