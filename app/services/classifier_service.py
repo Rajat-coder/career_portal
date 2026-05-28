@@ -145,7 +145,8 @@ def classify_email(subject: str, body: str) -> dict:
 
     try:
         return json.loads(response.content)
-    except json.JSONDecodeError:
+    except json.JSONDecodeError as e:
+        logger.error(f"JSON decode error in classify_email: {str(e)}")
         text = response.content.strip()
         start = text.find("{")
         end = text.rfind("}") + 1

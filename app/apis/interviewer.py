@@ -24,4 +24,5 @@ def research(payload: InterviewerRequest):
         )
         return result
     except Exception as e:
+        logger.error(f"Error in /interviewer/research: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
